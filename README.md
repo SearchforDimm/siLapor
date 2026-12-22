@@ -1,25 +1,22 @@
 # SI-LAPOR
 
-Program antrean keluhan warga: **yang paling gawat ditangani dulu, bukan yang datang duluan.**
+Program Python untuk mengatur antrean keluhan warga ke instansi pemerintah. Cara kerjanya mirip ruang UGD: laporan diurutkan dari yang paling gawat, jadi jembatan ambles ditangani sebelum lampu gang mati walaupun laporannya masuk belakangan. Petugas yang telat atau asal menutup laporan bisa diberi poin hukuman oleh Ombudsman.
 
-Bayangkan ruang UGD, tapi untuk keluhan warga. Jembatan ambles didahulukan daripada lampu gang mati, walaupun laporannya datang belakangan. Kalau petugas telat atau asal menutup laporan, Ombudsman bisa memberi poin hukuman.
-
-> Tugas Akhir Struktur Data, Kelompok 2, PTIK Universitas Negeri Jakarta, 2026
+Dibuat untuk Tugas Akhir Struktur Data oleh Kelompok 2, PTIK Universitas Negeri Jakarta, 2026.
 
 ## Cara menjalankan
 
-Cukup Python 3, tidak perlu memasang apa pun lagi.
+Yang dibutuhkan cuma Python 3.
 
 ```bash
 python si_lapor_sederhana.py
 ```
 
-Di Google Colab, salin seluruh isi [`si_lapor_sederhana.py`](si_lapor_sederhana.py) ke satu sel, lalu jalankan.
+Kalau mau lewat Google Colab, salin seluruh isi [`si_lapor_sederhana.py`](si_lapor_sederhana.py) ke satu sel, lalu jalankan.
 
-> [!NOTE]
-> Data hanya disimpan selama program berjalan. Begitu ditutup, semuanya kembali ke data awal.
+Laporan yang kamu buat akan hilang begitu program ditutup, karena datanya belum disimpan ke file.
 
-## Alur sebuah laporan
+## Alur laporan
 
 ```mermaid
 flowchart TD
@@ -32,27 +29,30 @@ flowchart TD
     E -->|dengan atau tanpa sanksi| B
 ```
 
-- **Warga** membuat laporan, melacak tiket, dan menyanggah tiket yang asal ditutup.
-- **Petugas** memanggil tiket, mencatat progres, membatalkan catatan terakhir, dan menyelesaikan tiket. Satu instansi hanya boleh memegang satu tiket.
-- **Ombudsman** memajukan jam, memeriksa tiket bermasalah, memberi sanksi, melacak tiket, dan melihat Raport Merah.
+Warga bisa membuat laporan, melacak tiketnya, dan menyanggah kalau tiket ditutup padahal masalahnya belum beres.
+
+Petugas memanggil tiket dari antrean instansinya, mencatat progres, lalu menandainya selesai. Catatan terakhir bisa dibatalkan kalau salah tulis. Satu instansi cuma boleh memegang satu tiket, jadi yang sedang dikerjakan harus selesai dulu sebelum memanggil tiket berikutnya.
+
+Ombudsman memajukan jam simulasi untuk mencari tiket yang telat, memeriksa tiket bermasalah, dan memutuskan perlu diberi sanksi atau tidak. Ombudsman juga bisa melacak tiket dan melihat Raport Merah, yaitu peringkat instansi dari poin hukuman terbanyak.
 
 ## Struktur data yang dipakai
 
 | Metode | Ibaratnya | Dipakai untuk |
 |:--|:--|:--|
-| **Priority Queue** | Ruang UGD: yang paling gawat dulu | Memilih tiket berikutnya |
-| **Stack** | Tumpukan piring: ambil yang paling atas | Riwayat, undo, dan sanggahan |
-| **Binary Search** | Cari halaman buku: buka tengah, buang separuh | Mencari tiket dari ID |
-| **Merge Sort** | Bagi kartu jadi tumpukan kecil, gabung sambil diurutkan | Peringkat Raport Merah |
+| Priority Queue | Ruang UGD, yang paling gawat masuk dulu | Memilih tiket berikutnya |
+| Stack | Tumpukan piring, yang diambil selalu yang paling atas | Riwayat tiket, undo, sanggahan |
+| Binary Search | Mencari halaman buku dengan membuka bagian tengah, lalu membuang separuh yang salah | Mencari tiket dari ID |
+| Merge Sort | Membagi kartu jadi tumpukan kecil, lalu menggabungkannya sambil diurutkan | Peringkat Raport Merah |
 
 <details>
 <summary>Letaknya di kode</summary>
 
-- **Priority Queue:** `masuk_antrean()`, `panggil_tiket()`
-- **Stack:** `push_riwayat()`, `pop_riwayat()`, `peek_riwayat()`
-- **Binary Search:** `cari_tiket()`
-- **Merge Sort:** `merge_sort()`, `susun_raport_merah()`
-- **Pembantu:** Linear Scan di `pindai_sla()`, dan antrean biasa (FIFO) di `antrean_audit`
+- Priority Queue: `masuk_antrean()`, `panggil_tiket()`
+- Stack: `push_riwayat()`, `pop_riwayat()`, `peek_riwayat()`
+- Binary Search: `cari_tiket()`
+- Merge Sort: `merge_sort()`, `susun_raport_merah()`
+
+Selain itu ada Linear Scan di `pindai_sla()` untuk mencari tiket yang telat, dan antrean biasa (FIFO) di `antrean_audit` untuk tiket yang menunggu diperiksa Ombudsman.
 
 </details>
 
@@ -64,26 +64,24 @@ flowchart TD
 | 2 (Mendesak) | 48 jam | 20 poin |
 | 3 (Reguler) | 168 jam | 10 poin |
 
-- Laporan yang asal ditutup, lalu disanggah warga: 15 poin.
-- Poin baru bertambah kalau Ombudsman menjatuhkan sanksi.
-- Setiap tiket hanya dinilai telat satu kali.
+Tiket yang asal ditutup lalu disanggah warga kena 15 poin, apa pun prioritasnya. Poin baru masuk setelah Ombudsman menjatuhkan sanksi, dan satu tiket hanya bisa dinilai telat satu kali.
 
-## Coba dalam satu menit
+## Coba dulu
 
-Jalankan program, lalu ketik angka ini berurutan:
+Jalankan program, lalu ketik angka di kolom kiri dari atas ke bawah.
 
 | Ketik | Yang terjadi |
 |:--|:--|
 | `2` `3` `1` | Petugas Bina Marga memanggil tiket paling gawat, LPR-2026-001 |
-| `2` + catatan bebas | Catatan ditaruh di puncak Stack |
-| `3` | Catatan tadi dibatalkan (undo) |
+| `2`, lalu catatan bebas | Catatan ditaruh di puncak Stack |
+| `3` | Catatan tadi dibatalkan |
 | `4` `0` | Tiket selesai, kembali ke menu utama |
 | `3` `1` `60` | Jam maju 60 jam, tiket yang telat ditarik ke Ombudsman |
 | `2` `1` | Tiket terdepan diperiksa, instansinya kena sanksi |
 | `3` | Raport Merah tampil |
 | `0` `0` | Keluar |
 
-Raport Merah yang muncul:
+Raport Merahnya akan seperti ini:
 
 ```text
 No  Instansi                  Poin  Kasus  Status
@@ -95,7 +93,7 @@ No  Instansi                  Poin  Kasus  Status
 5   Dinas Pertamanan             0      0  Baik
 ```
 
-Status: Baik (0), Perhatian (1–29), Buruk (30–59), Kritis (60 ke atas).
+Instansi tanpa poin berstatus Baik. Di bawah 30 poin statusnya Perhatian, di bawah 60 Buruk, dan mulai 60 ke atas Kritis.
 
 ## Pengujian
 
@@ -103,23 +101,23 @@ Status: Baik (0), Perhatian (1–29), Buruk (30–59), Kritis (60 ke atas).
 python uji_si_lapor.py
 ```
 
-Penguji mengetik hal yang sama ke program lama dan baru, lalu membandingkan tulisan di layarnya: satu alur dari laporan (T01–T11) dan 1.000 sesi acak. Kalau semuanya sama, muncul `SEMUA LULUS`.
+Skrip ini menjalankan program lama dan program baru dengan ketikan yang sama, lalu membandingkan tulisan di layarnya. Yang dicoba adalah alur T01 sampai T11 dari laporan, ditambah 1.000 sesi dengan ketikan acak. Kalau tidak ada yang berbeda, muncul `SEMUA LULUS`.
 
 ## Isi repo
 
-- [`si_lapor_sederhana.py`](si_lapor_sederhana.py): program utama, **pakai yang ini**
-- [`si_lapor_asli.py`](si_lapor_asli.py): kode lama dari Colab Tahap 2, untuk pembanding
-- [`uji_si_lapor.py`](uji_si_lapor.py): penguji
+- [`si_lapor_sederhana.py`](si_lapor_sederhana.py): program yang dipakai
+- [`si_lapor_asli.py`](si_lapor_asli.py): kode lama dari Colab Tahap 2, disimpan untuk pembanding
+- [`uji_si_lapor.py`](uji_si_lapor.py): skrip pengujian
 
 <details>
-<summary>Bedanya dengan versi lama</summary>
+<summary>Perubahan dari versi lama</summary>
 
 - Data instansi yang dulu tersebar di tiga tempat sekarang disatukan di `instansi`.
 - `cari_tiket()` langsung mengembalikan tiketnya, atau `None` jika tidak ada. Dulu nomor urut, atau `-1`.
 - `catat_progres()`, `undo_progres()`, `selesaikan_tiket()`, dan `sanggah_tiket()` hanya mengembalikan pesan, tanpa `True`/`False`.
 - `panggil_tiket()` mengembalikan `(tiket, pesan)`.
 - Lacak tiket di menu Ombudsman juga menampilkan posisi antrean.
-- Karakter aneh seperti `²` ditolak dengan aman. Dulu membuat program berhenti karena error.
+- Karakter aneh seperti `²` sekarang ditolak. Dulu programnya berhenti karena error.
 - `catatan_audit` dihapus karena tidak pernah ditampilkan.
 
 </details>
