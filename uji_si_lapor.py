@@ -1,7 +1,8 @@
 """Membandingkan program asli dan versi sederhana. Jalankan: python uji_si_lapor.py
 
 Kedua program diberi ketikan yang sama; tulisan di layarnya harus sama persis.
-Satu perbedaan disengaja: menu Ombudsman [4] Lacak tiket, diuji terpisah.
+Dua perbedaan disengaja dan diuji terpisah: menu Ombudsman [4] Lacak tiket,
+dan menu utama [5] Bandingkan Binary Search dan Linear Search.
 """
 
 import builtins
@@ -11,6 +12,8 @@ import random
 
 import si_lapor_asli as asli
 import si_lapor_sederhana as baru
+
+MENU_BARU = "[5] Bandingkan Binary Search dan Linear Search\n"
 
 
 def jalankan(modul, penjawab):
@@ -61,7 +64,7 @@ def acak(benih, jumlah=300):
         if "Majukan jam" in pesan:
             return str(rng.choice([0, 1, 6, 7, 42, 48, 49, 170]))
         if pesan.startswith(("Pilih", "Urgensi")):
-            maks = 3 if di_ombudsman else 5
+            maks = 3 if di_ombudsman else 4 if "peran" in pesan else 5
             # angka 0 (keluar/kembali) dibuat jarang agar sesi panjang
             return str(rng.choice([0] + list(range(1, maks + 1)) * 2))
         return f"teks {rng.randint(1, 99)}"
@@ -83,7 +86,8 @@ ALUR_LAPORAN = [
 def uji():
     a = jalankan(asli, dari_daftar(ALUR_LAPORAN))
     b = jalankan(baru, dari_daftar(ALUR_LAPORAN))
-    assert a == b, "alur laporan berbeda"
+    assert MENU_BARU in b
+    assert a == b.replace(MENU_BARU, ""), "alur laporan berbeda"
     print("Alur laporan T01-T11: sama")
 
     aksi = {"dibatalkan (pop)": 0, "Status 'Selesai' dibatalkan": 0,
@@ -93,7 +97,7 @@ def uji():
             "Tidak ada catatan progres": 0, "RAPORT MERAH INSTANSI": 0}
     for benih in range(1000):
         a, b = jalankan(asli, acak(benih)), jalankan(baru, acak(benih))
-        assert a == b, f"sesi acak {benih} berbeda"
+        assert a == b.replace(MENU_BARU, ""), f"sesi acak {benih} berbeda"
         for teks in aksi:
             aksi[teks] += a.count(teks)
     assert all(aksi.values()), f"ada fitur yang tidak pernah teruji: {aksi}"
@@ -107,6 +111,28 @@ def uji():
     hasil = jalankan(baru, dari_daftar(["²", "1", "2", "LPR-2026-²", "0", "0"]))
     assert "Input tidak valid" in hasil and "Tiket tidak ditemukan." in hasil
     print("Ketikan aneh seperti '²' ditolak dengan aman: benar")
+
+    for jumlah in (0, 1, 2, 7, 100, 257):
+        data = [{"id_tiket": f"LPR-2026-{n:03d}"} for n in range(1, jumlah + 1)]
+        for id_tiket in [f"LPR-2026-{n:03d}" for n in range(jumlah + 3)] + ["ngawur"]:
+            tiket_b, langkah_b = baru.cari_tiket(id_tiket, data)
+            tiket_l, langkah_l = baru.cari_tiket_linear(id_tiket, data)
+            assert tiket_b is tiket_l, f"{id_tiket} dari {jumlah} tiket berbeda"
+            assert langkah_b <= jumlah.bit_length() and langkah_l <= jumlah
+    print("Binary Search dan Linear Search menemukan tiket yang sama: benar")
+
+    hasil = jalankan(baru, dari_daftar(["5", "4", "0"]))
+    baris = [b.split()[:3] for b in hasil.splitlines() if b[:1].isdigit()]
+    assert [int(b[0]) for b in baris] == [7, 100, 1000, 10000, 50000]
+    for jumlah, langkah_b, langkah_l in baris:
+        jumlah = int(jumlah)
+        jarak = max(1, jumlah // 20)
+        # tiket ke-n butuh n langkah dengan Linear Search
+        posisi = range(jarak // 2 + 1, jumlah + 1, jarak)
+        assert float(langkah_l) == sum(posisi) / len(posisi), baris
+        assert float(langkah_b) <= jumlah.bit_length(), baris
+    assert "Total tiket aktif: 6 dari 7" in hasil, "data tiket asli ikut berubah"
+    print("Tabel perbandingan: benar")
 
 
 if __name__ == "__main__":

@@ -10,9 +10,13 @@ Metode struktur data, dengan perumpamaan:
   2. Stack          : tumpukan piring, yang terakhir ditaruh diambil dulu
   3. Binary Search  : cari halaman buku, buka tengah lalu buang separuh
   4. Merge Sort     : bagi kartu jadi tumpukan kecil, gabung sambil diurutkan
+
+Pembanding untuk Binary Search:
+  Linear Search     : buka buku dari halaman 1, balik satu per satu
 """
 
 import heapq
+from time import perf_counter
 
 # ======================================================================
 # ATURAN
@@ -67,23 +71,47 @@ def nomor_dari_id(id_tiket):
     return None
 
 
-def cari_tiket(id_tiket):
+# data=daftar_tiket: biasanya mencari di daftar asli, tapi bisa diganti
+# daftar lain untuk perbandingan.
+def cari_tiket(id_tiket, data=daftar_tiket):
     """Mengembalikan (tiket, jumlah langkah). Tiket = None jika tidak ada."""
     target = nomor_dari_id(id_tiket)
     if target is None:
         return None, 0
-    low, high, langkah = 0, len(daftar_tiket) - 1, 0
+    low, high, langkah = 0, len(data) - 1, 0
     while low <= high:
         langkah += 1
         mid = (low + high) // 2
-        nomor = nomor_dari_id(daftar_tiket[mid]["id_tiket"])
+        nomor = nomor_dari_id(data[mid]["id_tiket"])
         if nomor == target:
-            return daftar_tiket[mid], langkah
+            return data[mid], langkah
         if nomor < target:
             low = mid + 1       # buang separuh kiri
         else:
             high = mid - 1      # buang separuh kanan
     return None, langkah
+
+
+# ======================================================================
+# LINEAR SEARCH : hanya untuk dibandingkan dengan Binary Search
+# ======================================================================
+def cari_tiket_linear(id_tiket, data=daftar_tiket):
+    """Hasilnya sama dengan cari_tiket(), tapi diperiksa satu per satu."""
+    target = nomor_dari_id(id_tiket)
+    if target is None:
+        return None, 0
+    for langkah, tiket in enumerate(data, start=1):
+        if nomor_dari_id(tiket["id_tiket"]) == target:
+            return tiket, langkah
+    return None, len(data)
+
+
+def ukur_pencarian(cari, sampel, data):
+    """Mengembalikan rata-rata (langkah, waktu dalam ms) per pencarian."""
+    mulai = perf_counter()
+    langkah = sum(cari(tiket["id_tiket"], data)[1] for tiket in sampel)
+    waktu = (perf_counter() - mulai) * 1000
+    return langkah / len(sampel), waktu / len(sampel)
 
 
 # ======================================================================
@@ -409,6 +437,22 @@ def tampil_ringkasan():
     print(f"\nTotal tiket aktif: {len(aktif)} dari {len(daftar_tiket)} tiket")
 
 
+def tampil_perbandingan():
+    judul("BINARY SEARCH VS LINEAR SEARCH")
+    print(f"{'':<10}{'Rata-rata langkah':>24}{'Rata-rata waktu (ms)':>28}")
+    print(f"{'Tiket':<10}{'Binary':>12}{'Linear':>12}{'Binary':>14}{'Linear':>14}")
+    print("-" * 64)
+    tiruan = [{"id_tiket": f"LPR-2026-{n:03d}"} for n in range(1, 50001)]
+    for data in (daftar_tiket, tiruan[:100], tiruan[:1000], tiruan[:10000], tiruan):
+        jarak = max(1, len(data) // 20)
+        sampel = data[jarak // 2::jarak]      # sekitar 20 ID, tersebar merata
+        langkah_b, waktu_b = ukur_pencarian(cari_tiket, sampel, data)
+        langkah_l, waktu_l = ukur_pencarian(cari_tiket_linear, sampel, data)
+        print(f"{len(data):<10}{langkah_b:>12.1f}{langkah_l:>12.1f}"
+              f"{waktu_b:>14.4f}{waktu_l:>14.4f}")
+    print("\nBaris pertama memakai tiket yang ada sekarang, sisanya data tiruan.")
+
+
 # ======================================================================
 # MENU WARGA
 # ======================================================================
@@ -547,6 +591,7 @@ def main():
         judul("SI-LAPOR : SISTEM PENGADUAN PELAYANAN PUBLIK")
         pilihan = pilih_menu("Warga", "Petugas Instansi Pemerintah", "Ombudsman RI",
                              "Ringkasan seluruh tiket aktif",
+                             "Bandingkan Binary Search dan Linear Search",
                              nol="Keluar", pesan="Pilih peran: ")
         if pilihan == 0:
             break
@@ -558,6 +603,8 @@ def main():
             menu_ombudsman()
         elif pilihan == 4:
             tampil_ringkasan()
+        elif pilihan == 5:
+            tampil_perbandingan()
     print("\nTerima kasih telah menggunakan SI-LAPOR.")
 
 
